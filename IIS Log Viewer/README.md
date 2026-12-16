@@ -40,8 +40,7 @@ If a file has no `#Fields:` header, the standard IIS field order is assumed. Lin
  
 **Request table:** searchable by IP, URL, query, status or user agent, with a status class filter. Shows the first 200 matches.
 
-![IIS Log Viewer](/Tools/IIS%20Log%20Viewer/IIS%20Log%20Viewer%20Sample%20-%20Copy.png)
-![[IIS Log Viewer](/Tools/IIS%20Log%20Viewer/IIS%20Log%20Viewer%20Sample%20-%20Copy_2.png)
+![IIS Log Viewer](IIS%20Log%20Viewer%20Sample%20-%20Copy.png)
  
 ## Anomaly detection
  
@@ -58,7 +57,9 @@ Findings are ranked high, medium or low. Click any finding to filter the request
 | High volume client | 50+ requests, above mean + 3 standard deviations, and over 5% of all traffic | Medium |
 | Failing client | 80%+ of 20+ requests are 4xx/5xx (when not flagged as a scanner) | Low |
 | Slow requests | Response time above the larger of 5000 ms or mean + 4 standard deviations | Low |
- 
+
+![IIS Log Viewer](IIS%20Log%20Viewer%20Sample_2%20-%20Copy.png)
+
 ## Limitations
  
 - Detection is rule-based and heuristic. Treat findings as leads to investigate, not verdicts. Expect some false positives (for example, load balancers or monitoring probes hitting the same URL).
