@@ -24,7 +24,8 @@ The whole tool is one HTML file (`cti-dashboard.html`). It has no backend, no ac
   - Exploited CVEs
   - CISA KEV tie-ins
 - Link to the actor's CrowdStrike adversary profile.
- 
+ ![CTI Dashboard Screenshot](CTI%20Dashboard%20-%20Copy.PNG)
+
 ### Recent CVEs tab
  
 - Seeded list of CISA KEV additions from Nov 27 and Dec 9, 2026, with links to NVD, the CISA KEV catalog and a one-click dork per CVE.
@@ -42,7 +43,8 @@ The whole tool is one HTML file (`cti-dashboard.html`). It has no backend, no ac
   - Vendor advisory and patch
 - Pick an actor in the builder to add a ninth dork pairing the CVE with that actor's name and all its aliases.
 - The **Build** button on any CVE row loads that CVE into the builder.
- 
+ ![CTI Dashboard Screenshot](CTI%20Dashboard_2%20-%20Copy.PNG)
+
 ### Reporting log tab
  
 - Log CrowdStrike and OSINT items by actor, source type, date, confidence, URL and notes.
