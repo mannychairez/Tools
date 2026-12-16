@@ -81,18 +81,7 @@ Actors live in the `ACTORS` array near the top of the script. Each entry looks l
 | `v` | Optional note, such as a caveat about unverified data |
  
 Actors are listed in array order, so put the ones you care about first. To change the seeded CVEs, edit the `SEED` array.
- 
-## Limitations
- 
-- **Not live.** The CVE list is a snapshot. It does not pull from CISA, NVD or CrowdStrike. Add new CVEs by hand.
-- **No pre-loaded CrowdStrike reports.** Report titles are entered by you. For authoritative reporting, use your Falcon Intelligence portal.
-- **Aliases and mappings need verification.** They were compiled from public sources and general knowledge and may be out of date or differ by vendor. Confirm important mappings in Falcon or another trusted source.
-- **SENTRY BEAR is unverified.** No public CrowdStrike reporting was found under that name, so its origin, motive and aliases are placeholders.
-- **TITAN PANDA has no aliases recorded.** Add any you confirm.
-- **CVE attribution is blank by default.** The source reports did not name threat actors.
-- **CVE IDs were copied as reported.** Some have unusually long numbers, so check them against NVD before relying on them.
-- **Google limits.** Heavy dorking can trigger CAPTCHAs, and operators such as `after:` and `site:` can behave differently depending on region and results.
- 
+  
 ## Troubleshooting
  
 | Problem | Fix |
