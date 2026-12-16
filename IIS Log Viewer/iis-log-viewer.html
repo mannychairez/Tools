@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IIS Log Viewer</title>
+<style>
+:root{--bg:#f4f6f6;--fg:#14212b;--mut:#5d6b75;--card:#fff;--line:#d9e0e3;--acc:#0b6e69;--s0:#2f9e6b;--s1:#4f86d8;--s2:#e0a020;--s3:#d6453d;--hi:#d6453d;--md:#e0a020;--lo:#4f86d8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f171d;--fg:#e4ecef;--mut:#8fa1ab;--card:#172229;--line:#26353e;--acc:#3dc4b8;--s0:#3fbf86;--s1:#6a9ee8;--s2:#e8b53f;--s3:#ef5d55;--hi:#ef5d55;--md:#e8b53f;--lo:#6a9ee8}}
+:root[data-theme="dark"]{--bg:#0f171d;--fg:#e4ecef;--mut:#8fa1ab;--card:#172229;--line:#26353e;--acc:#3dc4b8;--s0:#3fbf86;--s1:#6a9ee8;--s2:#e8b53f;--s3:#ef5d55;--hi:#ef5d55;--md:#e8b53f;--lo:#6a9ee8}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:22px;margin:4px 0 2px;letter-spacing:-.01em}
+h2{font-size:15px;margin:0 0 10px}
+p.sub{margin:0 0 14px;color:var(--mut)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input[type=search]{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:40px}
+button{cursor:pointer}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+:root:not([data-theme="light"]) button.p{color:#06201e}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[data-q]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#drop{border:2px dashed var(--line);border-radius:10px;padding:20px;text-align:center;color:var(--mut)}
+#drop.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}
+textarea{width:100%;min-height:70px;margin-top:10px;font:12px ui-monospace,Consolas,monospace;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stats div{padding:2px 0}
+.stats b{display:block;font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}
+.stats span{color:var(--mut);font-size:13px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--mut);font-size:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.grid section{margin:0}
+.bl{display:block;width:100%;text-align:left;background:none;border:0;padding:5px 0;min-height:0;border-radius:4px}
+.bl .t{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.bl .t span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bl .t span:last-child{color:var(--mut);font-variant-numeric:tabular-nums}
+.bl .b{height:5px;border-radius:3px;background:var(--line);margin-top:3px;overflow:hidden}
+.bl .b i{display:block;height:100%;background:var(--acc)}
+.an{display:block;width:100%;text-align:left;border:1px solid var(--line);border-left:5px solid var(--lo);border-radius:8px;padding:9px 12px;margin-bottom:8px;background:var(--bg);min-height:0}
+.an.high{border-left-color:var(--hi)}.an.med{border-left-color:var(--md)}
+.an b{display:block;font-size:14px}.an small{color:var(--mut);font-size:12.5px;word-break:break-word}
+.ok{color:var(--s0);margin:0}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:12px ui-monospace,Consolas,monospace;white-space:nowrap}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:600;position:sticky;top:0;background:var(--card)}
+td.s0{color:var(--s0)}td.s1{color:var(--s1)}td.s2{color:var(--s2)}td.s3{color:var(--s3);font-weight:700}
+td.u{max-width:300px;overflow:hidden;text-overflow:ellipsis}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>IIS Log Viewer</h1>
+<p class="sub">Import W3C extended logs. Everything is parsed in your browser and never uploaded.</p>
+
+<section id="imp">
+<div id="drop">
+<div class="row" style="justify-content:center">
+<button class="p" id="pick">Choose log files</button>
+<button id="samp">Load sample data</button>
+<button id="pasteb">Paste log text</button>
+<button id="clr" hidden>Clear all</button>
+</div>
+<p style="margin:10px 0 0;font-size:13px">or drop .log files here. Multiple files are merged.</p>
+<input type="file" id="file" multiple hidden>
+</div>
+<div id="pw" hidden><textarea id="pt" placeholder="Paste lines including the #Fields: header"></textarea><div class="row" style="margin-top:8px"><button class="p" id="pgo">Parse pasted text</button></div></div>
+<p id="msg" class="sub" style="margin:10px 0 0" aria-live="polite"></p>
+</section>
+
+<div id="res" hidden>
+<section><div class="stats" id="stats"></div></section>
+<section><h2>Requests over time (UTC)</h2><div id="chart"></div>
+<div class="legend"><span><i style="background:var(--s0)"></i>2xx</span><span><i style="background:var(--s1)"></i>3xx</span><span><i style="background:var(--s2)"></i>4xx</span><span><i style="background:var(--s3)"></i>5xx</span><span>Outlined bars are traffic spikes</span></div></section>
+<section><h2>Anomalies <span id="ac" style="color:var(--mut);font-weight:400"></span></h2><div id="an"></div><p class="sub" style="margin:4px 0 0;font-size:12.5px">Tap a finding to filter the request table below.</p></section>
+<div class="grid">
+<section><h2>Status codes</h2><div id="codes"></div></section>
+<section><h2>Top URLs</h2><div id="paths"></div></section>
+<section><h2>Top client IPs</h2><div id="ipl"></div></section>
+</div>
+<section id="tbl"><h2>Requests</h2>
+<div class="row" style="margin-bottom:10px"><input type="search" id="q" placeholder="Filter by IP, URL, status, agent" style="flex:1;min-width:180px"><select id="sc"><option value="-1">All statuses</option><option value="0">2xx</option><option value="1">3xx</option><option value="2">4xx</option><option value="3">5xx</option></select></div>
+<div class="tw"><table><thead><tr><th>Time (UTC)</th><th>IP</th><th>Method</th><th>URL</th><th>Status</th><th>ms</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p id="tn" class="sub" style="margin:8px 0 0;font-size:12.5px"></p></section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mean=a=>a.reduce((x,y)=>x+y,0)/(a.length||1);
+const sd=(a,m)=>Math.sqrt(mean(a.map(x=>(x-m)**2)));
+const cls=s=>s>=500?3:s>=400?2:s>=300?1:0;
+const fmtT=(t,day)=>{const d=new Date(t).toISOString();return day?d.slice(0,10):d.slice(5,10)+' '+d.slice(11,16)};
+const fmtN=n=>n.toLocaleString();
+const SUS=/(\.\.[\/\\]|%2e%2e|union(\s|\+|%20)+select|<script|%3cscript|cmd\.exe|\/etc\/passwd|\.env\b|wp-login|phpmyadmin|xp_cmdshell|\.git\/|boot\.ini|powershell|base64_decode|\$\{jndi)/i;
+const BADUA=/sqlmap|nikto|nmap|masscan|nessus|acunetix|dirbuster|gobuster|wpscan|zgrab|havij/i;
+const DEF='date time s-ip cs-method cs-uri-stem cs-uri-query s-port cs-username c-ip cs(User-Agent) cs(Referer) sc-status sc-substatus sc-win32-status time-taken'.split(' ');
+let rows=[],files=0,S={};
+
+function parse(text){
+  let f=DEF;const out=[];
+  for(const line of text.split(/\r?\n/)){
+    if(!line)continue;
+    if(line[0]==='#'){if(line.startsWith('#Fields:'))f=line.slice(8).trim().split(/\s+/);continue}
+    const p=line.split(' '),o={};
+    f.forEach((k,i)=>o[k]=p[i]);
+    const t=Date.parse(o.date+'T'+o.time+'Z');
+    if(isNaN(t))continue;
+    out.push({t,m:o['cs-method']||'-',u:o['cs-uri-stem']||'-',q:o['cs-uri-query']||'-',ip:o['c-ip']||'-',ua:(o['cs(User-Agent)']||'-').replace(/\+/g,' '),s:+o['sc-status']||0,d:+o['time-taken']||0});
+  }
+  return out;
+}
+function ingest(text,label){
+  const r=parse(text);
+  if(!r.length){$('msg').textContent='No valid rows found in '+label+'. Check that the file is W3C extended format with a #Fields: header.';return}
+  for(const x of r)rows.push(x);
+  files++;
+  rows.sort((a,b)=>a.t-b.t);
+  $('msg').textContent=fmtN(rows.length)+' requests from '+files+' source'+(files>1?'s':'')+'.';
+  $('clr').hidden=false;
+  render();
+}
+async function readFiles(list){
+  for(const f of list){try{ingest(await f.text(),f.name)}catch(e){$('msg').textContent='Could not read '+f.name+'.'}}
+}
+
+function analyze(){
+  const n=rows.length,A=[];
+  let mn=Infinity,mx=-Infinity,sum=0,err=0;
+  const ips=new Map(),paths=new Map(),codes={},ds=new Float64Array(n);
+  rows.forEach((r,idx)=>{
+    if(r.t<mn)mn=r.t;if(r.t>mx)mx=r.t;sum+=r.d;ds[idx]=r.d;
+    const k=cls(r.s);if(k>=2)err++;
+    codes[r.s]=(codes[r.s]||0)+1;
+    let p=paths.get(r.u);if(!p)paths.set(r.u,p={n:0,e:0});p.n++;if(k>=2)p.e++;
+    let i=ips.get(r.ip);if(!i)ips.set(r.ip,i={n:0,e:0,nf:new Set(),auth:{},bad:0,sus:0,ex:''});
+    i.n++;if(k>=2)i.e++;
+    if(r.s===404)i.nf.add(r.u);
+    if(r.s===401||r.s===403)i.auth[r.u]=(i.auth[r.u]||0)+1;
+    if(SUS.test(r.u+'?'+r.q)){i.sus++;if(!i.ex)i.ex=r.u+(r.q!=='-'?'?'+r.q:'')}
+    if(BADUA.test(r.ua))i.bad++;
+  });
+  ds.sort();
+  const avg=sum/n,p95=ds[Math.floor(n*.95)]||0;
+  // time buckets
+  const steps=[6e4,3e5,9e5,18e5,36e5,108e5,216e5,432e5,864e5],span=mx-mn;
+  let step=steps.find(s=>span/s<=72)||steps[steps.length-1];
+  const start=Math.floor(mn/step)*step,nb=Math.floor((mx-start)/step)+1,b=[];
+  for(let i=0;i<nb;i++)b.push({t:start+i*step,c:[0,0,0,0],n:0,spike:false});
+  for(const r of rows){const x=b[Math.floor((r.t-start)/step)];x.c[cls(r.s)]++;x.n++}
+  const tot=b.map(x=>x.n),bm=mean(tot),bs=sd(tot,bm);
+  const when=x=>fmtT(x.t,step>=864e5);
+  if(nb>=6)b.forEach(x=>{
+    if(x.n>=10&&x.n>bm+3*bs&&x.n>bm*2){x.spike=true;A.push({sev:'med',t:'Traffic spike at '+when(x),d:fmtN(x.n)+' requests in one interval vs an average of '+Math.round(bm),q:fmtT(x.t).slice(6)})}
+    const e5=x.c[3];
+    if(e5>=5&&e5/x.n>=.2)A.push({sev:'high',t:'Burst of server errors at '+when(x),d:e5+' HTTP 5xx responses ('+Math.round(e5/x.n*100)+'% of that interval)',q:''});
+  });
+  // IPs
+  const il=[...ips.entries()],ic=il.map(e=>e[1].n),im=mean(ic),is=sd(ic,im);
+  for(const [ip,i] of il){
+    for(const u in i.auth)if(i.auth[u]>=10)A.push({sev:i.auth[u]>=30?'high':'med',t:'Possible brute force from '+ip,d:i.auth[u]+' failed auth responses (401/403) on '+u,q:ip});
+    if(i.nf.size>=15)A.push({sev:i.nf.size>=50?'high':'med',t:'Path scanning from '+ip,d:i.nf.size+' distinct URLs returned 404',q:ip});
+    if(i.sus)A.push({sev:i.sus>=3?'high':'med',t:'Suspicious request patterns from '+ip,d:i.sus+' hit'+(i.sus>1?'s':'')+', e.g. '+i.ex.slice(0,90),q:ip});
+    if(i.bad)A.push({sev:'med',t:'Known scanner user agent from '+ip,d:i.bad+' requests with an attack tool signature',q:ip});
+    if(i.n>=50&&i.n>im+3*is&&i.n/n>.05)A.push({sev:'med',t:'High volume client '+ip,d:fmtN(i.n)+' requests, '+Math.round(i.n/n*100)+'% of all traffic',q:ip});
+    else if(i.n>=20&&i.e/i.n>=.8&&!i.nf.size)A.push({sev:'low',t:'Mostly failing requests from '+ip,d:Math.round(i.e/i.n*100)+'% of '+i.n+' requests were 4xx/5xx',q:ip});
+  }
+  // slow
+  const th=Math.max(5000,avg+4*sd(Array.from(ds),avg)),slow=rows.filter(r=>r.d>th);
+  if(slow.length){
+    const c={};slow.forEach(r=>c[r.u]=(c[r.u]||0)+1);
+    const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];
+    A.push({sev:'low',t:slow.length+' unusually slow request'+(slow.length>1?'s':''),d:'Over '+Math.round(th)+' ms. Most often '+top[0]+' ('+top[1]+')',q:top[0]});
+  }
+  const ord={high:0,med:1,low:2};A.sort((a,b)=>ord[a.sev]-ord[b.sev]);
+  S={n,mn,mx,avg,p95,err,ips,paths,codes,b,step,A};
+}
+
+function barList(items,max,fmt){
+  return items.map(([k,v,label])=>`<button class="bl" data-q="${esc(k)}"><div class="t"><span>${esc(label||k)}</span><span>${fmt?fmt(v):fmtN(v)}</span></div><div class="b"><i style="width:${Math.max(2,v/max*100)}%"></i></div></button>`).join('');
+}
+function drawChart(){
+  const {b,step}=S,W=700,H=220,l=38,r=6,t=8,bt=22,pw=W-l-r,ph=H-t-bt,bw=pw/b.length,mx=Math.max(...b.map(x=>x.n),1);
+  let g='';
+  [0,.5,1].forEach(f=>{const y=t+ph*(1-f);g+=`<line x1="${l}" x2="${W-r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${l-5}" y="${y+3}" text-anchor="end">${fmtN(Math.round(mx*f))}</text>`});
+  b.forEach((x,i)=>{
+    let y=t+ph;const px=l+i*bw;
+    x.c.forEach((v,k)=>{if(!v)return;const h=v/mx*ph;y-=h;g+=`<rect x="${px+.5}" y="${y}" width="${Math.max(bw-1,1)}" height="${h}" fill="var(--s${k})"/>`});
+    g+=`<rect x="${px}" y="${t}" width="${bw}" height="${ph}" fill="transparent"${x.spike?' stroke="var(--fg)" stroke-width="1.5"':''}><title>${fmtT(x.t,step>=864e5)}: ${x.n} requests (2xx ${x.c[0]}, 3xx ${x.c[1]}, 4xx ${x.c[2]}, 5xx ${x.c[3]})</title></rect>`;
+  });
+  const nl=Math.min(5,b.length);
+  for(let k=0;k<nl;k++){const i=Math.round(k*(b.length-1)/Math.max(nl-1,1));g+=`<text x="${l+i*bw+bw/2}" y="${H-6}" text-anchor="${k==0?'start':k==nl-1?'end':'middle'}">${fmtT(b[i].t,step>=864e5)}</text>`}
+  $('chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Requests over time, stacked by status class">${g}</svg>`;
+}
+function render(){
+  analyze();
+  const {n,mn,mx,avg,p95,err,ips,paths,codes,A}=S;
+  $('res').hidden=false;
+  const st=[[fmtN(n),'requests'],[fmtN(ips.size),'unique IPs'],[(err/n*100).toFixed(1)+'%','4xx/5xx rate'],[Math.round(avg)+' ms','avg time taken'],[p95+' ms','95th percentile'],[fmtT(mn,mx-mn>864e5*2)+(mx-mn>864e5*2?'':' to '+fmtT(mx).slice(6)),'range']];
+  $('stats').innerHTML=st.map(([v,l])=>`<div><b${l=='range'?' style="font-size:15px;padding:5px 0"':''}>${v}</b><span>${l}</span></div>`).join('');
+  drawChart();
+  $('ac').textContent='('+A.length+')';
+  $('an').innerHTML=A.length?A.slice(0,40).map(a=>`<button class="an ${a.sev}" data-q="${esc(a.q)}"><b>${esc(a.t)}</b><small>${esc(a.d)}</small></button>`).join('')+(A.length>40?`<p class="sub">${A.length-40} more not shown.</p>`:''):'<p class="ok">No anomalies detected with the current rules.</p>';
+  const cc=Object.entries(codes).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  $('codes').innerHTML=barList(cc.map(([k,v])=>[k,v,k+' ('+Math.round(v/n*100)+'%)']),cc[0][1]);
+  const pp=[...paths.entries()].sort((a,b)=>b[1].n-a[1].n).slice(0,8);
+  $('paths').innerHTML=barList(pp.map(([k,v])=>[k,v.n]),pp[0][1].n);
+  const ii=[...ips.entries()].sort((a,b)=>b[1].n-a[1].n).slice(0,8);
+  $('ipl').innerHTML=barList(ii.map(([k,v])=>[k,v.n]),ii[0][1].n);
+  table();
+}
+let tmr;
+function table(){
+  const q=$('q').value.trim().toLowerCase(),c=+$('sc').value;
+  const out=[];let m=0;
+  for(const r of rows){
+    if(c>=0&&cls(r.s)!==c)continue;
+    if(q&&!(r.ip+' '+r.m+' '+r.u+' '+r.q+' '+r.s+' '+r.ua+' '+fmtT(r.t)).toLowerCase().includes(q))continue;
+    m++;if(out.length<200)out.push(r);
+  }
+  $('tb').innerHTML=out.map(r=>`<tr><td>${new Date(r.t).toISOString().slice(0,19).replace('T',' ')}</td><td>${esc(r.ip)}</td><td>${esc(r.m)}</td><td class="u" title="${esc(r.u+(r.q!=='-'?'?'+r.q:''))}">${esc(r.u)}</td><td class="s${cls(r.s)}">${r.s}</td><td>${r.d}</td></tr>`).join('');
+  $('tn').textContent=m?(m>200?'Showing the first 200 of '+fmtN(m)+' matching requests.':fmtN(m)+' matching requests.'):'No requests match this filter.';
+}
+
+function sample(){
+  let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647,pick=a=>a[Math.floor(R()*a.length)];
+  const E=[],add=(s,m,u,q,ip,ua,c,d)=>E.push([s,`${m} ${u} ${q} 443 - ${ip} ${ua} - ${c} 0 0 ${d}`]);
+  const ok=['/','/index.aspx','/api/products','/api/orders','/images/logo.png','/css/site.css','/js/app.js','/about','/contact'];
+  const uas=['Mozilla/5.0+(Windows+NT+10.0;+Win64)+Chrome/118.0','Mozilla/5.0+(iPhone;+CPU+iPhone+OS+17_0)+Safari/604.1','Mozilla/5.0+(Macintosh)+Firefox/119.0'];
+  const cl=Array.from({length:60},(_,i)=>`73.${i+1}.12.${(i*7)%250+1}`);
+  for(let k=0;k<6000;){
+    const s=Math.floor(R()*86400),h=s/3600;
+    if(R()>.25+.75*Math.max(0,Math.sin((h-6)/24*Math.PI*2*.95+.3)))continue;
+    k++;const x=R(),code=x<.92?200:x<.96?304:x<.985?404:x<.995?302:500;
+    add(s,R()<.9?'GET':'POST',pick(ok),'-',pick(cl),pick(uas),code,Math.round(20+R()*300+(R()<.02?2000:0)));
+  }
+  for(let i=0;i<120;i++)add(50400+i*6,'POST','/account/login','-','203.0.113.50','python-requests/2.31',401,Math.round(80+R()*60));
+  for(let i=0;i<80;i++)add(12600+i*3,'GET',pick(['/admin','/wp-login.php','/.env','/backup','/test','/old','/config','/db','/api','/shell','/up'])+i+'.php','-','198.51.100.23','Nikto/2.1.6',404,12);
+  for(let i=0;i<5;i++)add(40800+i*20,'GET','/products.aspx',"id=1'+UNION+SELECT+null,password+FROM+users--",'192.0.2.77','Mozilla/5.0+(X11)',500,150);
+  add(41000,'GET','/download.aspx','file=../../windows/win.ini','192.0.2.77','Mozilla/5.0+(X11)',400,30);
+  for(let i=0;i<40;i++)add(32400+i*9,'GET','/api/orders','-',pick(cl),pick(uas),500,Math.round(900+R()*500));
+  for(let i=0;i<600;i++)add(66600+i,'GET','/api/products','-','45.33.32.156','Go-http-client/1.1',200,Math.round(30+R()*40));
+  for(let i=0;i<6;i++)add(30000+i*500,'GET','/api/reports','-',pick(cl),pick(uas),200,12000+Math.round(R()*8000));
+  E.sort((a,b)=>a[0]-b[0]);
+  const p=n=>String(n).padStart(2,'0');
+  return ['#Software: Microsoft Internet Information Services 10.0','#Version: 1.0','#Fields: date time s-ip cs-method cs-uri-stem cs-uri-query s-port cs-username c-ip cs(User-Agent) cs(Referer) sc-status sc-substatus sc-win32-status time-taken']
+    .concat(E.map(([s,r])=>`2026-11-05 ${p(Math.floor(s/3600))}:${p(Math.floor(s%3600/60))}:${p(s%60)} 10.0.0.5 ${r}`)).join('\n');
+}
+
+$('pick').onclick=()=>$('file').click();
+$('file').onchange=e=>{readFiles(e.target.files);e.target.value=''};
+$('samp').onclick=()=>ingest(sample(),'sample data');
+$('pasteb').onclick=()=>{$('pw').hidden=!$('pw').hidden};
+$('pgo').onclick=()=>{ingest($('pt').value,'pasted text');$('pt').value=''};
+$('clr').onclick=()=>{rows=[];files=0;$('res').hidden=true;$('clr').hidden=true;$('msg').textContent='Cleared.'};
+$('q').oninput=()=>{clearTimeout(tmr);tmr=setTimeout(table,200)};
+$('sc').onchange=table;
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-q]');if(!el)return;
+  $('q').value=el.dataset.q;$('sc').value='-1';table();
+  $('tbl').scrollIntoView({behavior:'smooth'});
+});
+const dz=$('drop');
+['dragenter','dragover'].forEach(v=>document.addEventListener(v,e=>{e.preventDefault();dz.classList.add('on')}));
+['dragleave','drop'].forEach(v=>document.addEventListener(v,e=>{e.preventDefault();dz.classList.remove('on')}));
+document.addEventListener('drop',e=>{if(e.dataTransfer&&e.dataTransfer.files.length)readFiles(e.dataTransfer.files)});
+</script>
+</body>
+</html>
