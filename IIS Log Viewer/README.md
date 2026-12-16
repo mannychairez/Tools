@@ -39,6 +39,9 @@ If a file has no `#Fields:` header, the standard IIS field order is assumed. Lin
 **Breakdowns:** status codes, top URLs and top client IPs.
  
 **Request table:** searchable by IP, URL, query, status or user agent, with a status class filter. Shows the first 200 matches.
+
+![Descriptive alt text](IIS Log Viewer/IIS Log Viewer Sample - Copy.png)
+![Descriptive alt text](IIS Log Viewer/IIS Log Viewer Sample - Copy.png)
  
 ## Anomaly detection
  
