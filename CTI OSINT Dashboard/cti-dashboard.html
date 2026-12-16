@@ -1,0 +1,235 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CTI OSINT Dashboard</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#14181f;--mut:#667085;--bd:#dde1e7;--ac:#d6232a;--ac2:#1f5fd1;--chip:#eef1f5;--code:#f0f2f5;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1116;--card:#171b22;--tx:#e8ebf0;--mut:#8b94a3;--bd:#2a313c;--ac:#ff4d55;--ac2:#6ea0ff;--chip:#232a35;--code:#0f1318}}
+:root[data-theme="dark"]{--bg:#0e1116;--card:#171b22;--tx:#e8ebf0;--mut:#8b94a3;--bd:#2a313c;--ac:#ff4d55;--ac2:#6ea0ff;--chip:#232a35;--code:#0f1318}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:14px 16px 6px}
+h1{font-size:19px;margin:0;display:flex;align-items:center;gap:8px}
+h1 i{width:10px;height:10px;border-radius:50%;background:var(--ac);display:inline-block}
+.sub{color:var(--mut);font-size:13px;margin-top:2px}
+nav{display:flex;gap:6px;padding:8px 16px;overflow-x:auto}
+nav button{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:7px 13px;border-radius:99px;font:inherit;font-size:14px;white-space:nowrap}
+nav button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+main{padding:4px 16px 24px;max-width:1100px;margin:auto}
+.grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:820px){.grid{grid-template-columns:300px 1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 8px}
+input,select,textarea{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;font:inherit;font-size:14px}
+.actor{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:9px;padding:8px 10px;margin-bottom:6px;font:inherit}
+.actor.on{border-color:var(--ac);box-shadow:inset 3px 0 0 var(--ac)}
+.actor b{font-size:14px}.actor small{color:var(--mut);display:block;font-size:12px}
+.badge{background:var(--chip);border-radius:99px;padding:2px 8px;font-size:12px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:1px solid var(--bd);background:var(--chip);color:var(--mut);border-radius:99px;padding:4px 10px;font:inherit;font-size:13px}
+.chip.on{background:var(--ac2);border-color:var(--ac2);color:#fff}
+.dork{border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:8px}
+.dork h3{margin:0 0 2px;font-size:14px}.dork p{margin:0 0 6px;font-size:12.5px;color:var(--mut)}
+code{display:block;background:var(--code);border-radius:7px;padding:8px;font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+.row{display:flex;gap:6px;margin-top:6px}
+.btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;text-decoration:none}
+.btn.p{background:var(--ac2);border-color:var(--ac2);color:#fff}
+.meta{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-bottom:6px}
+.form{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+.form .w{grid-column:1/-1}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:560px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--bd);vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:12px}
+.tag{font-size:11.5px;padding:2px 7px;border-radius:6px;background:var(--chip)}
+.tag.cs{background:var(--ac);color:#fff}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat div{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px}
+.stat b{font-size:22px;display:block}.stat span{font-size:12px;color:var(--mut)}
+.bar{height:8px;border-radius:4px;background:var(--chip);overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:var(--ac)}
+.note{font-size:12.5px;color:var(--mut);margin-top:10px}
+.hide{display:none}
+</style></head><body>
+<header><h1><i></i>CTI OSINT Dashboard</h1>
+<div class="sub">Actor alias tracking · Google dork builder · CrowdStrike reporting log</div></header>
+<nav id="tabs"></nav>
+<main>
+<section id="hunt">
+<div class="grid">
+<div class="card"><h2>Actors</h2>
+<input id="q" placeholder="Filter by name or alias…" style="margin-bottom:8px">
+<div id="actors"></div></div>
+<div>
+<div class="card"><h2 id="aname">Select an actor</h2>
+<div class="meta" id="ameta"></div>
+<div>Aliases in query (tap to toggle)</div><div class="chips" id="aliases"></div>
+<div class="form"><div><label class="sub">Time window</label>
+<select id="win"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last year</option><option value="0">Any time</option></select></div>
+<div><label class="sub">Extra keyword (optional)</label><input id="kw" placeholder="e.g. Okta, VMware"></div></div>
+<div class="row"><a class="btn p" id="cslink" target="_blank" rel="noopener">CrowdStrike profile ↗</a></div>
+</div>
+<div id="dorks"></div>
+</div></div>
+</section>
+
+<section id="cves" class="hide">
+<div class="stat"><div><b id="c1">0</b><span>CVEs tracked</span></div><div><b id="c2">0</b><span>Linked to actor</span></div><div><b id="c3">0</b><span>Unattributed</span></div></div>
+<div class="card"><h2>Sources</h2><div class="row" style="flex-wrap:wrap">
+<a class="btn p" target="_blank" rel="noopener" href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA KEV catalog ↗</a>
+<a class="btn" target="_blank" rel="noopener" href="https://nvd.nist.gov/vuln/search">NVD search ↗</a>
+<a class="btn" target="_blank" rel="noopener" href="https://www.crowdstrike.com/en-us/blog/">CrowdStrike blog ↗</a></div>
+<div class="note">Seeded from CISA KEV additions reported on Nov 27 and Dec 9, 2026. Reports did not name the threat actors, so everything starts as Unattributed. Link an actor once you confirm attribution in Falcon or another source.</div></div>
+<div class="card" style="margin-top:12px"><h2>CVE dork builder</h2>
+<div class="form"><div><label class="sub">CVE number</label><input id="vq" placeholder="CVE-2026-12345" autocapitalize="characters"></div>
+<div><label class="sub">Add actor aliases (optional)</label><select id="vqa"></select></div></div>
+<div id="vqd"><div class="note">Type a CVE number to generate dorks.</div></div></div>
+<div class="card" style="margin-top:12px"><h2>Add a CVE</h2>
+<div class="form">
+<input id="vi" placeholder="CVE-2026-12345"><input id="vd" type="date">
+<div class="w"><input id="vp" placeholder="Vendor / product"></div>
+<select id="va"></select>
+<input id="vu" placeholder="Source URL (optional)">
+<div class="w"><input id="vn" placeholder="Notes (exploitation status, CVSS, actor tie)"></div>
+<div class="w"><button class="btn p" id="vadd">Add CVE</button></div></div></div>
+<div class="card" style="margin-top:12px"><h2>Recent CVEs</h2>
+<select id="cf" style="margin-bottom:8px"></select>
+<div class="scroll"><table><thead><tr><th>Added</th><th>CVE</th><th>Actor</th><th></th></tr></thead><tbody id="cvl"></tbody></table></div></div>
+</section>
+
+<section id="reports" class="hide">
+<div class="stat"><div><b id="s1">0</b><span>Items logged</span></div><div><b id="s2">0</b><span>CrowdStrike</span></div><div><b id="s3">0</b><span>Open OSINT</span></div></div>
+<div class="card"><h2>Log an item</h2>
+<div class="form">
+<div class="w"><input id="rt" placeholder="Title"></div>
+<select id="ra"></select>
+<select id="rs"><option>CrowdStrike</option><option>OSINT: Vendor</option><option>OSINT: Gov advisory</option><option>OSINT: Media</option><option>OSINT: Code/IOC repo</option></select>
+<input id="rd" type="date">
+<select id="rc"><option>High confidence</option><option>Moderate confidence</option><option>Low confidence</option></select>
+<div class="w"><input id="ru" placeholder="URL (optional)"></div>
+<div class="w"><textarea id="rn" rows="2" placeholder="Notes, TTPs, IOCs, relevance to your org…"></textarea></div>
+<div class="w"><button class="btn p" id="add">Add to log</button></div></div></div>
+<div class="card" style="margin-top:12px"><h2>Coverage by actor</h2><div id="cov"></div></div>
+<div class="card" style="margin-top:12px"><h2>Log</h2><div class="scroll"><table><thead><tr><th>Date</th><th>Actor</th><th>Item</th><th>Source</th><th>Conf.</th><th></th></tr></thead><tbody id="log"></tbody></table></div>
+<div class="note">Entries are stored in this browser only. Report titles are entered by you, so nothing here is pre-populated with unverified CrowdStrike content. Use your Falcon Intelligence portal for the authoritative reports.</div></div>
+</section>
+</main>
+<script>
+var ACTORS=[
+{n:"SCATTERED SPIDER",o:"eCrime",m:"Extortion / identity abuse",a:["UNC3944","Octo Tempest","0ktapus","Muddled Libra","Scatter Swine"],s:"scattered-spider"},
+{n:"RENAISSANCE SPIDER",o:"Russia (eCrime)",m:"eCrime, targeted intrusion, influence ops",a:["DaVinci Group","Fire Cells Group"],s:"renaissance-spider",v:"DaVinci Group and Fire Cells Group are influence-operation personas CrowdStrike links to this actor, not vendor aliases."},
+{n:"PUNK SPIDER",o:"eCrime",m:"Big game hunting ransomware",a:["Akira"],s:"punk-spider",v:"Akira is the ransomware family this actor develops and operates. No peer-vendor alias confirmed."},
+{n:"TITAN PANDA",o:"China",m:"Strategic intelligence collection",a:[],s:"titan-panda",v:"No public aliases confirmed. Add any you map from the Falcon portal."},
+{n:"SENTRY BEAR",o:"Russia-nexus (by naming convention)",m:"Unconfirmed",a:[],s:"sentry-bear",v:"I could not find public CrowdStrike reporting on this name, so origin, motive and aliases are unverified. Check the Falcon portal."},
+{n:"FANCY BEAR",o:"Russia",m:"Espionage",a:["APT28","Sofacy","Forest Blizzard","STRONTIUM","Pawn Storm","Sednit"],s:"fancy-bear"},
+{n:"COZY BEAR",o:"Russia",m:"Espionage",a:["APT29","Midnight Blizzard","NOBELIUM","The Dukes","UNC2452"],s:"cozy-bear"},
+{n:"VOODOO BEAR",o:"Russia",m:"Disruption / espionage",a:["Sandworm","APT44","Seashell Blizzard","IRIDIUM","Telebots"],s:"voodoo-bear"},
+{n:"VANGUARD PANDA",o:"China",m:"Pre-positioning",a:["Volt Typhoon","BRONZE SILHOUETTE","Insidious Taurus"],s:"vanguard-panda"},
+{n:"OPERATOR PANDA",o:"China",m:"Telecom espionage",a:["Salt Typhoon","GhostEmperor","RedMike"],s:"operator-panda"},
+{n:"LABYRINTH CHOLLIMA",o:"North Korea",m:"Espionage / revenue",a:["Lazarus Group","Hidden Cobra","Diamond Sleet","ZINC"],s:"labyrinth-chollima"},
+{n:"FAMOUS CHOLLIMA",o:"North Korea",m:"IT worker revenue",a:["Jasper Sleet","UNC5267","Wagemole"],s:"famous-chollima"},
+{n:"CHARMING KITTEN",o:"Iran",m:"Espionage",a:["APT35","Mint Sandstorm","PHOSPHORUS","TA453","Magic Hound"],s:"charming-kitten"},
+{n:"WIZARD SPIDER",o:"eCrime",m:"Ransomware",a:["TrickBot","Conti","Ryuk","UNC1878","Gold Blackburn"],s:"wizard-spider"}
+];
+var sel=null,on={},LOG=[],KEY="cti_log_v1";
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+try{LOG=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){LOG=[]}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(LOG))}catch(e){}}
+function cnt(n){return LOG.filter(function(l){return l.a===n}).length}
+function tabs(){var t=[["hunt","Hunt"],["cves","Recent CVEs"],["reports","Reporting log"]];$("tabs").innerHTML=t.map(function(x,i){return '<button data-t="'+x[0]+'" class="'+(i?'':'on')+'">'+x[1]+'</button>'}).join("");
+$("tabs").onclick=function(e){var b=e.target.closest("button");if(!b)return;[].forEach.call($("tabs").children,function(c){c.classList.toggle("on",c===b)});["hunt","cves","reports"].forEach(function(s){$(s).classList.toggle("hide",b.dataset.t!=s)})}}
+function list(){var f=$("q").value.toLowerCase();$("actors").innerHTML=ACTORS.filter(function(x){return (x.n+" "+x.a.join(" ")).toLowerCase().indexOf(f)>-1}).map(function(x){return '<button class="actor'+(sel===x?' on':'')+'" data-n="'+esc(x.n)+'"><span><b>'+esc(x.n)+'</b><small>'+esc(x.o)+' · '+esc(x.a.slice(0,2).join(", "))+'</small></span><span class="badge">'+cnt(x.n)+'</span></button>'}).join("")}
+$("actors").onclick=function(e){var b=e.target.closest(".actor");if(!b)return;sel=ACTORS.filter(function(x){return x.n===b.dataset.n})[0];on={};sel.a.forEach(function(a){on[a]=true});list();detail()}
+$("q").oninput=list;
+function terms(){var t=[sel.n].concat(sel.a.filter(function(a){return on[a]}));return t.map(function(x){return /\s/.test(x)?'"'+x+'"':x})}
+function grp(){return "("+terms().join(" OR ")+")"}
+function after(){var d=+$("win").value;if(!d)return "";var t=new Date(Date.now()-d*864e5);return " after:"+t.toISOString().slice(0,10)}
+function detail(){if(!sel)return;$("aname").textContent=sel.n;$("ameta").innerHTML='<span>Origin: '+esc(sel.o)+'</span><span>Motive: '+esc(sel.m)+'</span><span>CVEs linked: '+cvCount(sel.n)+'</span>'+(sel.v?'<div style="flex:1 1 100%;color:var(--ac)">Note: '+esc(sel.v)+'</div>':'');
+$("aliases").innerHTML=sel.a.map(function(a){return '<button class="chip'+(on[a]?' on':'')+'" data-a="'+esc(a)+'">'+esc(a)+'</button>'}).join("");
+if(!sel.a.length)$("aliases").innerHTML='<span class="sub">No aliases recorded. Searching on the CrowdStrike name only.</span>';
+$("cslink").href="https://www.crowdstrike.com/adversaries/"+sel.s+"/";
+var k=$("kw").value.trim(),kw=k?' "'+k+'"':"",g=grp(),w=after();
+var D=[
+["CrowdStrike publications","Blog, adversary pages and reports for all aliases.",g+' (site:crowdstrike.com)'+kw+w],
+["Peer vendor reporting","Cross-check naming with other vendors.",g+' (site:microsoft.com OR site:cloud.google.com OR site:talosintelligence.com OR site:unit42.paloaltonetworks.com OR site:welivesecurity.com)'+kw+w],
+["Government advisories","CISA, FBI, NCSC and partner joint advisories.",g+' (site:cisa.gov OR site:ic3.gov OR site:ncsc.gov.uk OR site:cyber.gc.ca)'+kw+w],
+["IOC and detection content","Public YARA, Sigma and indicator repos.",g+' (site:github.com) (IOC OR YARA OR sigma OR "indicators of compromise")'+kw+w],
+["Technical PDFs","Long-form reports mentioning TTPs and IOCs.",g+' filetype:pdf (TTPs OR "indicators of compromise" OR "initial access")'+kw+w],
+["Legal and attribution","Indictments, sanctions, takedowns.",g+' (site:justice.gov OR site:treasury.gov OR site:europol.europa.eu)'+kw+w],
+["MITRE ATT&CK mapping","Technique coverage for the actor.",g+' site:attack.mitre.org'+kw],
+["Exploited CVEs","Vulnerabilities reported as exploited by this actor.",g+' (CVE-2026 OR CVE-2025) (exploit OR exploited OR "zero-day" OR "n-day")'+kw+w],
+["CISA KEV tie-ins","Advisories and KEV references naming the actor.",g+' ("known exploited vulnerabilities" OR KEV) (site:cisa.gov OR site:thehackernews.com OR site:bleepingcomputer.com)'+kw+w]];
+$("dorks").innerHTML=D.map(function(d,i){var q=d[2].replace(/\s+/g," ").trim();return '<div class="dork"><h3>'+esc(d[0])+'</h3><p>'+esc(d[1])+'</p><code>'+esc(q)+'</code><div class="row"><a class="btn p" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent(q)+'">Search ↗</a><button class="btn" data-c="'+encodeURIComponent(q)+'">Copy</button></div></div>'}).join("")}
+$("aliases").onclick=function(e){var b=e.target.closest(".chip");if(!b)return;on[b.dataset.a]=!on[b.dataset.a];detail()}
+$("win").onchange=detail;$("kw").oninput=detail;
+$("dorks").onclick=function(e){var b=e.target.closest("[data-c]");if(!b)return;var t=decodeURIComponent(b.dataset.c);
+try{navigator.clipboard.writeText(t).then(function(){b.textContent="Copied"},function(){b.textContent="Select text"})}catch(x){b.textContent="Select text"}setTimeout(function(){b.textContent="Copy"},1400)}
+function render(){$("s1").textContent=LOG.length;var c=LOG.filter(function(l){return l.s==="CrowdStrike"}).length;$("s2").textContent=c;$("s3").textContent=LOG.length-c;
+var mx=Math.max(1,Math.max.apply(null,ACTORS.map(function(a){return cnt(a.n)})));
+$("cov").innerHTML=ACTORS.map(function(a){var n=cnt(a.n);return '<div style="display:flex;gap:10px;align-items:center;margin:5px 0"><span style="flex:0 0 150px;font-size:13px">'+esc(a.n)+'</span><div class="bar" style="flex:1"><i style="width:'+(n/mx*100)+'%"></i></div><span class="badge">'+n+'</span></div>'}).join("");
+$("log").innerHTML=LOG.length?LOG.slice().sort(function(a,b){return a.d<b.d?1:-1}).map(function(l){var t=l.u&&/^https?:\/\//.test(l.u)?'<a href="'+esc(l.u)+'" target="_blank" rel="noopener" style="color:var(--ac2)">'+esc(l.t)+'</a>':esc(l.t);return '<tr><td>'+esc(l.d)+'</td><td>'+esc(l.a)+'</td><td>'+t+(l.n?'<div class="sub">'+esc(l.n)+'</div>':'')+'</td><td><span class="tag'+(l.s==="CrowdStrike"?' cs':'')+'">'+esc(l.s)+'</span></td><td>'+esc(l.c.split(" ")[0])+'</td><td><button class="btn" data-x="'+l.id+'">✕</button></td></tr>'}).join(""):'<tr><td colspan="6" class="sub">Nothing logged yet.</td></tr>';list()}
+$("ra").innerHTML=ACTORS.map(function(a){return '<option>'+esc(a.n)+'</option>'}).join("");
+$("rd").value=new Date().toISOString().slice(0,10);
+$("add").onclick=function(){var t=$("rt").value.trim();if(!t){$("rt").focus();return}
+LOG.push({id:Date.now(),t:t,a:$("ra").value,s:$("rs").value,d:$("rd").value,c:$("rc").value,u:$("ru").value.trim(),n:$("rn").value.trim()});save();["rt","ru","rn"].forEach(function(i){$(i).value=""});render()}
+$("log").onclick=function(e){var b=e.target.closest("[data-x]");if(!b)return;LOG=LOG.filter(function(l){return String(l.id)!==b.dataset.x});save();render()}
+var SEED=[
+{id:"CVE-2026-131530",p:"Cisco Secure Email Gateway",d:"2026-12-09",n:"CVSS 6.5, exploited in the wild, actors not disclosed",u:"https://securityaffairs.com/205132/security/u-s-cisa-adds-whatsapp-linux-kernel-microsoft-net-framework-f5-and-cisco-secure-email-gateway-flaws-to-its-known-exploited-vulnerabilities-catalog.html"},
+{id:"CVE-2026-142748",p:"Microsoft .NET Framework",d:"2026-12-09",n:"KEV, federal due date Dec 12",u:"https://securityaffairs.com/205132/security/u-s-cisa-adds-whatsapp-linux-kernel-microsoft-net-framework-f5-and-cisco-secure-email-gateway-flaws-to-its-known-exploited-vulnerabilities-catalog.html"},
+{id:"CVE-2026-145717",p:"F5 BIG-IP APM",d:"2026-12-09",n:"KEV, federal due date Dec 12",u:"https://securityaffairs.com/205132/security/u-s-cisa-adds-whatsapp-linux-kernel-microsoft-net-framework-f5-and-cisco-secure-email-gateway-flaws-to-its-known-exploited-vulnerabilities-catalog.html"},
+{id:"CVE-2026-144435",p:"F5 AI Guardrails and Red Team",d:"2026-12-09",n:"KEV, federal due date Dec 23",u:"https://securityaffairs.com/205132/security/u-s-cisa-adds-whatsapp-linux-kernel-microsoft-net-framework-f5-and-cisco-secure-email-gateway-flaws-to-its-known-exploited-vulnerabilities-catalog.html"},
+{id:"CVE-2026-23871",p:"Meta WhatsApp",d:"2026-12-09",n:"CVSS 3.5, improper input validation, added in same KEV batch",u:"https://securityaffairs.com/205132/security/u-s-cisa-adds-whatsapp-linux-kernel-microsoft-net-framework-f5-and-cisco-secure-email-gateway-flaws-to-its-known-exploited-vulnerabilities-catalog.html"},
+{id:"CVE-2026-120705",p:"OSGeo GeoServer (XML injection)",d:"2026-11-27",n:"CISA KEV",u:"https://content.govdelivery.com/accounts/USDHSCISA/bulletins/43452df"},
+{id:"CVE-2026-129243",p:"OSGeo GeoServer (incorrect authorization)",d:"2026-11-27",n:"CISA KEV",u:"https://content.govdelivery.com/accounts/USDHSCISA/bulletins/43452df"},
+{id:"CVE-2026-136716",p:"Drupal Core",d:"2026-11-27",n:"CISA KEV, improper check for exceptional conditions",u:"https://content.govdelivery.com/accounts/USDHSCISA/bulletins/43452df"}];
+var CVK="cti_cve_v1",MPK="cti_cve_map_v1",CV=[],MP={};
+try{CV=JSON.parse(localStorage.getItem(CVK)||"[]")}catch(e){CV=[]}
+try{MP=JSON.parse(localStorage.getItem(MPK)||"{}")}catch(e){MP={}}
+function cvSave(){try{localStorage.setItem(CVK,JSON.stringify(CV));localStorage.setItem(MPK,JSON.stringify(MP))}catch(e){}}
+function cvCount(n){return Object.keys(MP).filter(function(k){return MP[k]===n}).length}
+function cvAll(){return SEED.concat(CV.map(function(c){c.user=1;return c}))}
+function cvRender(){var all=cvAll(),f=$("cf").value||"All";
+$("c1").textContent=all.length;var l=all.filter(function(c){return MP[c.id]}).length;$("c2").textContent=l;$("c3").textContent=all.length-l;
+var rows=all.filter(function(c){return f==="All"||(f==="Unattributed"?!MP[c.id]:MP[c.id]===f)}).sort(function(a,b){return a.d<b.d?1:-1});
+var opts=function(id){return '<option value="">Unattributed</option>'+ACTORS.map(function(a){return '<option'+(MP[id]===a.n?' selected':'')+'>'+esc(a.n)+'</option>'}).join("")};
+$("cvl").innerHTML=rows.length?rows.map(function(c){var dq='"'+c.id+'" ("threat actor" OR APT OR ransomware OR exploited)';
+var src=c.u&&/^https?:\/\//.test(c.u)?' · <a href="'+esc(c.u)+'" target="_blank" rel="noopener" style="color:var(--ac2)">source</a>':"";
+return '<tr><td>'+esc(c.d||"")+'</td><td><a href="https://nvd.nist.gov/vuln/detail/'+encodeURIComponent(c.id)+'" target="_blank" rel="noopener" style="color:var(--ac2)"><b>'+esc(c.id)+'</b></a><div class="sub">'+esc(c.p||"")+(c.n?' · '+esc(c.n):'')+src+'</div></td><td><select data-m="'+esc(c.id)+'">'+opts(c.id)+'</select></td><td style="white-space:nowrap"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent(dq)+'">Dork ↗</a> <a class="btn" target="_blank" rel="noopener" href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext='+encodeURIComponent(c.id)+'">KEV ↗</a> <button class="btn" data-b="'+esc(c.id)+'">Build</button>'+(c.user?' <button class="btn" data-cx="'+esc(c.id)+'">✕</button>':'')+'</td></tr>'}).join(""):'<tr><td colspan="4" class="sub">No CVEs match.</td></tr>';
+list();if(sel)detail()}
+$("cf").innerHTML='<option>All</option><option>Unattributed</option>'+ACTORS.map(function(a){return '<option>'+esc(a.n)+'</option>'}).join("");
+$("va").innerHTML='<option value="">Unattributed</option>'+ACTORS.map(function(a){return '<option>'+esc(a.n)+'</option>'}).join("");
+$("vd").value=new Date().toISOString().slice(0,10);
+$("cf").onchange=cvRender;
+$("cvl").onchange=function(e){var s=e.target.closest("select[data-m]");if(!s)return;if(s.value)MP[s.dataset.m]=s.value;else delete MP[s.dataset.m];cvSave();cvRender()};
+$("cvl").onclick=function(e){var bb=e.target.closest("[data-b]");if(bb){$("vq").value=bb.dataset.b;vqBuild();$("vq").scrollIntoView({behavior:"smooth",block:"center"});return}
+var b=e.target.closest("[data-cx]");if(!b)return;var id=b.dataset.cx;CV=CV.filter(function(c){return c.id!==id});delete MP[id];cvSave();cvRender()};
+$("vadd").onclick=function(){var id=$("vi").value.trim().toUpperCase();if(!/^CVE-\d{4}-\d{4,}$/.test(id)){$("vi").focus();return}
+if(cvAll().some(function(c){return c.id===id}))return;
+CV.push({id:id,d:$("vd").value,p:$("vp").value.trim(),n:$("vn").value.trim(),u:$("vu").value.trim()});if($("va").value)MP[id]=$("va").value;cvSave();["vi","vp","vn","vu"].forEach(function(i){$(i).value=""});cvRender()};
+$("vqa").innerHTML='<option value="">None</option>'+ACTORS.map(function(a){return '<option>'+esc(a.n)+'</option>'}).join("");
+function vqBuild(){var id=$("vq").value.trim().toUpperCase();
+if(!id){$("vqd").innerHTML='<div class="note">Type a CVE number to generate dorks.</div>';return}
+if(!/^CVE-\d{4}-\d{4,}$/.test(id)){$("vqd").innerHTML='<div class="note">Use the format CVE-YYYY-NNNN.</div>';return}
+var c='"'+id+'"',an=$("vqa").value,ag="";
+if(an){var ac=ACTORS.filter(function(x){return x.n===an})[0];ag=" ("+[ac.n].concat(ac.a).map(function(x){return /\s/.test(x)?'"'+x+'"':x}).join(" OR ")+")"}
+var D=[
+["Exploitation status","Reports of in-the-wild exploitation or zero-day use.",c+' (exploited OR "in the wild" OR "zero-day" OR "actively exploited")'],
+["Threat actor attribution","Reports tying the CVE to a named actor.",c+' ("threat actor" OR APT OR ransomware OR "tracked as" OR "attributed to")'],
+["CrowdStrike coverage","Blog posts, adversary pages and reports.",c+' site:crowdstrike.com'],
+["Peer vendor analysis","Cross-check with other vendors.",c+' (site:microsoft.com OR site:cloud.google.com OR site:talosintelligence.com OR site:unit42.paloaltonetworks.com OR site:welivesecurity.com OR site:rapid7.com)'],
+["Government advisories","CISA, FBI, NCSC and partner guidance.",c+' (site:cisa.gov OR site:ic3.gov OR site:ncsc.gov.uk OR site:cyber.gc.ca)'],
+["PoC and exploit code","Public proof-of-concept and exploit repos.",c+' (site:github.com OR site:exploit-db.com) (PoC OR exploit)'],
+["Detection content","YARA, Sigma, Snort and IOC releases.",c+' (YARA OR sigma OR snort OR "indicators of compromise" OR detection)'],
+["Vendor advisory and patch","Official fix and affected versions.",c+' (advisory OR patch OR "security update" OR "affected versions")']];
+if(an)D.splice(2,0,["Linked to "+an,"CVE alongside the selected actor's name and aliases.",c+ag]);
+$("vqd").innerHTML=D.map(function(d){var q=d[2];return '<div class="dork"><h3>'+esc(d[0])+'</h3><p>'+esc(d[1])+'</p><code>'+esc(q)+'</code><div class="row"><a class="btn p" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent(q)+'">Search ↗</a><button class="btn" data-c="'+encodeURIComponent(q)+'">Copy</button></div></div>'}).join("")}
+$("vq").oninput=vqBuild;$("vqa").onchange=vqBuild;
+$("vqd").onclick=function(e){var b=e.target.closest("[data-c]");if(!b)return;var t=decodeURIComponent(b.dataset.c);
+try{navigator.clipboard.writeText(t).then(function(){b.textContent="Copied"},function(){b.textContent="Select text"})}catch(x){b.textContent="Select text"}setTimeout(function(){b.textContent="Copy"},1400)};
+tabs();render();cvRender();sel=ACTORS[0];on={};sel.a.forEach(function(a){on[a]=true});list();detail();
+</script></body></html>
+
+</body></html>
