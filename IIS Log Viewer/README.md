@@ -40,8 +40,8 @@ If a file has no `#Fields:` header, the standard IIS field order is assumed. Lin
  
 **Request table:** searchable by IP, URL, query, status or user agent, with a status class filter. Shows the first 200 matches.
 
-![Descriptive alt text](IIS Log Viewer/IIS Log Viewer Sample - Copy.png)
-![Descriptive alt text](IIS Log Viewer/IIS Log Viewer Sample - Copy.png)
+![Descriptive alt text](IIS%20Log%20Viewer/IIS%20Log%20Viewer%20Sample%20-%20Copy.png)
+![Descriptive alt text](IIS%20Log%20Viewer/IIS%20Log%20Viewer%20Sample%20-%20Copy_2.png)
  
 ## Anomaly detection
  
